@@ -381,4 +381,9 @@
     <string name="log_radio_snapshot">回線ごとの無線情報を保存</string>
     <string name="log_usage_unavailable">SIM別通信量を取得できません</string>
     <string name="log_usage_updated">SIM別通信量をバックグラウンド更新</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / 検証済み代替方式</string>
+    <string name="error_target_sim_changed">切替前に対象SIMの状態が変わりました</string>
+    <string name="error_temporary_data_route">Androidが別のSIMへ一時的にデータ通信を迂回中のため保留しました</string>
+    <string name="monitor_temporary_data_route">自動切替を保留中 · 一時的なデータ迂回を検出</string>
 </resources>

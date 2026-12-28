@@ -381,4 +381,9 @@
     <string name="log_radio_snapshot">已保存各张 SIM 卡的无线网络信息</string>
     <string name="log_usage_unavailable">无法获取各张 SIM 卡的移动数据用量</string>
     <string name="log_usage_updated">已在后台更新各张 SIM 卡的移动数据用量</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / 已验证备用方式</string>
+    <string name="error_target_sim_changed">切换前所选 SIM 卡状态已发生变化</string>
+    <string name="error_temporary_data_route">Android 正在临时通过另一张 SIM 卡路由移动数据，已暂停</string>
+    <string name="monitor_temporary_data_route">自动切换已暂停 · 临时数据路由生效中</string>
 </resources>

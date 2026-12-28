@@ -833,6 +833,15 @@ class MonitorService : Service() {
         requestRadioRefresh(lines, force = forceDeepProbe || wakeStartedAtElapsed != null)
 
         val dataSubId = SubscriptionManager.getDefaultDataSubscriptionId()
+        if (hasTemporaryDataRoute(dataSubId, SubscriptionManager.getActiveDataSubscriptionId())) {
+            // One UI 9 PhoneSwitcher can temporarily route data through the non-default SIM
+            // (for example during backup calling or auto data switching). Pause probing so we
+            // never measure the wrong subscription or fight Android's temporary route.
+            badSamples = 0
+            alternateProbeCache.clear()
+            finishCycle(getString(R.string.monitor_temporary_data_route), config)
+            return
+        }
         val current = lines.firstOrNull { it.subId == dataSubId }
         val alternate = lines.firstOrNull {
             it.subId != dataSubId && AutoSwitchDecider.canUseAlternate(it)
@@ -1671,11 +1680,27 @@ class MonitorService : Service() {
                         throw LocalizedAppException(R.string.error_follower_changed)
                 }
                 if (role == SimRole.DATA) {
+                    if (
+                        expectedDataSubId != null &&
+                            hasTemporaryDataRoute(
+                                expectedDataSubId,
+                                SubscriptionManager.getActiveDataSubscriptionId(),
+                            )
+                    ) {
+                        throw LocalizedAppException(R.string.error_temporary_data_route)
+                    }
                     val original = lines.firstOrNull { it.subId == expectedDataSubId }
                     val outOfService = original?.serviceStateKnown == true && !original.inService
                     if (manualHoldActive(config, outOfService))
                         throw LocalizedAppException(R.string.error_manual_hold)
                 }
+                lines
+                    .firstOrNull { it.subId == subId }
+                    ?.let { target ->
+                        if (!sims.verifyActiveTarget(target)) {
+                            throw LocalizedAppException(R.string.error_target_sim_changed)
+                        }
+                    }
                 if (interruptedByCall || !callState().allowsSwitch)
                     throw LocalizedAppException(R.string.error_call_state)
             }
@@ -2777,8 +2802,11 @@ class MonitorService : Service() {
         private val DEFAULT_SETTING_KEYS =
             listOf(
                 "multi_sim_data_call",
+                "multi_sim_data_call_slot",
                 "multi_sim_voice_call",
+                "multi_sim_voice_call_slot",
                 "multi_sim_sms",
+                "multi_sim_sms_slot",
             )
         const val ACTION_STOP = "dev.simpilot.STOP"
         const val ACTION_TEST_NOW = "dev.simpilot.TEST_NOW"
@@ -2801,3 +2829,6 @@ private data class TimedQualitySample(val sample: QualitySample, val measuredAt:
 private data class TimedUsage(val bytes: Long?, val startMillis: Long, val measuredAt: Long)
 
 private data class RequestedNetwork(val network: Network, val release: () -> Unit)
+
+internal fun hasTemporaryDataRoute(defaultDataSubId: Int, activeDataSubId: Int): Boolean =
+    defaultDataSubId > 0 && activeDataSubId > 0 && activeDataSubId != defaultDataSubId

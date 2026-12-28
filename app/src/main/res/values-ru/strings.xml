@@ -382,4 +382,9 @@
     <string name="log_radio_snapshot">Сохранены радиопоказания для каждой SIM</string>
     <string name="log_usage_unavailable">Не удалось прочитать расход трафика по SIM</string>
     <string name="log_usage_updated">Расход трафика по SIM обновлён в фоновом режиме</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / Проверенный резерв</string>
+    <string name="error_target_sim_changed">Выбранная SIM-карта изменилась до переключения</string>
+    <string name="error_temporary_data_route">Приостановлено, пока Android временно направляет данные через другую SIM</string>
+    <string name="monitor_temporary_data_route">Автопереключение на паузе · Активен временный маршрут данных</string>
 </resources>

@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.IBinder
 import android.telephony.TelephonyManager
 import androidx.annotation.Keep
+import java.io.File
 import org.json.JSONObject
 import rikka.shizuku.SystemServiceHelper
 
@@ -27,7 +28,7 @@ class ShellUserService : IShellService.Stub {
     override fun describeBackend(): String = resolution().toJson().toString()
 
     override fun setDefault(role: String, subId: Int): String {
-        require(subId >= -1) { "Invalid subscription" }
+        require(SwitchBackendResolver.isValidTargetSubId(subId)) { "Invalid subscription: $subId" }
         val normalizedRole = role.lowercase()
         val backend = resolution()
         val transactionCode =
@@ -42,7 +43,7 @@ class ShellUserService : IShellService.Stub {
                 "i32",
                 subId.toString(),
             )
-        return if (switchResult.startsWith("OK:") && switchResult.contains("Parcel")) {
+        return if (SwitchBackendResolver.isSuccessfulVoidParcel(switchResult)) {
             "OK:${backend.id}:transaction=$transactionCode"
         } else {
             "ERROR:${backend.id}:transaction=$transactionCode:$switchResult"
@@ -102,6 +103,12 @@ class ShellUserService : IShellService.Stub {
             ?: throw MissingUsageSummary()
     }
 
+    // Hash /system/framework/framework.jar at most once per Shizuku service lifetime,
+    // and only when runtime ISub metadata is incomplete on SM-S926B S926BXXSJEZK1.
+    private val ezk1FrameworkMatches by lazy {
+        SwitchBackendResolver.matchesEzk1Framework(File("/system/framework/framework.jar"))
+    }
+
     private fun resolution(): BackendResolution {
         val runtime =
             SwitchBackendResolver.roles
@@ -109,6 +116,16 @@ class ShellUserService : IShellService.Stub {
                     dynamicTransaction(method)?.let { role to it }
                 }
                 .toMap()
+        if (
+            SwitchBackendResolver.isEzk1(
+                Build.MANUFACTURER,
+                Build.MODEL,
+                Build.VERSION.SDK_INT,
+                Build.VERSION.INCREMENTAL,
+            )
+        ) {
+            return SwitchBackendResolver.resolveEzk1(runtime) { ezk1FrameworkMatches }
+        }
         return SwitchBackendResolver.resolve(isPrimarySamsung(), runtime)
     }
 
@@ -165,6 +182,7 @@ private fun BackendResolution.toJson(): JSONObject =
         put("manufacturer", Build.MANUFACTURER)
         put("model", Build.MODEL)
         put("sdk", Build.VERSION.SDK_INT)
+        put("incremental", Build.VERSION.INCREMENTAL)
         put("primaryDevice", primaryDevice)
         put("transactions", JSONObject(transactions))
         put("runtimeTransactions", JSONObject(runtimeTransactions))

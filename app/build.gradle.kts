@@ -11,11 +11,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.simpilot"
+        applicationId = providers.gradleProperty("simPilotAppId").getOrElse("dev.simpilot")
         minSdk = 31
         targetSdk = 37
-        versionCode = 42
-        versionName = "1.11.12"
+        versionCode = providers.gradleProperty("simPilotVersionCode").orNull?.toInt() ?: 42
+        versionName =
+            providers.gradleProperty("simPilotVersionName").getOrElse("1.11.12-s926b-ezk1")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -56,7 +57,17 @@ android {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                providers.gradleProperty("simPilotKeystore").orNull?.let { path ->
+                    signingConfigs.create("localRelease") {
+                        storeFile = file(path)
+                        storeType = "PKCS12"
+                        storePassword = System.getenv("SIM_PILOT_KEYSTORE_PASSWORD")
+                        keyAlias =
+                            providers.gradleProperty("simPilotKeyAlias").getOrElse("simpilot-s24")
+                        keyPassword = System.getenv("SIM_PILOT_KEY_PASSWORD")
+                    }
+                } ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

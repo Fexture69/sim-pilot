@@ -382,4 +382,9 @@
     <string name="log_radio_snapshot">Leituras de rádio salvas para cada SIM</string>
     <string name="log_usage_unavailable">Não foi possível ler o uso de dados por SIM</string>
     <string name="log_usage_updated">Uso de dados por SIM atualizado em segundo plano</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / Fallback verificado</string>
+    <string name="error_target_sim_changed">O SIM selecionado mudou antes da troca</string>
+    <string name="error_temporary_data_route">Pausado enquanto o Android roteia dados temporariamente por outro SIM</string>
+    <string name="monitor_temporary_data_route">Troca automática pausada · Rota de dados temporária ativa</string>
 </resources>

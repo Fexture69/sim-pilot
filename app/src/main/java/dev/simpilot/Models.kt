@@ -31,9 +31,26 @@ data class SimLine(
     val serviceStateKnown: Boolean = false,
     val networkType: String = "—",
     val radio: RadioMetrics? = null,
+    val embedded: Boolean = false,
+    val opportunistic: Boolean = false,
 ) {
+    val slotLabel: String
+        get() {
+            val kind = if (embedded) "eSIM" else "SIM"
+            return if (slotIndex >= 0) "$kind ${slotIndex + 1}" else kind
+        }
+
     val title: String
-        get() = displayName.ifBlank { carrierName.ifBlank { "SIM ${slotIndex + 1}" } }
+        get() = displayName.ifBlank { carrierName.ifBlank { slotLabel } }
+
+    val selectionLabel: String
+        get() = if (title.equals(slotLabel, ignoreCase = true)) slotLabel else "$slotLabel · $title"
+
+    fun matchesActiveProfile(subId: Int, slotIndex: Int, embedded: Boolean): Boolean =
+        this.subId == subId &&
+            this.slotIndex >= 0 &&
+            this.slotIndex == slotIndex &&
+            this.embedded == embedded
 }
 
 data class RadioMetrics(

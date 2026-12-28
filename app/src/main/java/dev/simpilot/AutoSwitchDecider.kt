@@ -212,7 +212,8 @@ object AutoSwitchDecider {
         evaluate(sample, config) == QualityVerdict.BAD
 
     fun canUseAlternate(line: SimLine): Boolean =
-        (!line.serviceStateKnown || line.inService) &&
+        !line.opportunistic &&
+            (!line.serviceStateKnown || line.inService) &&
             (line.signalLevel < 0 || line.signalLevel >= 1)
 
     fun shouldSwitchDirectly(

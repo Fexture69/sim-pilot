@@ -546,13 +546,19 @@ private fun SimPilotApp(
         scope.launch {
             busyRole = role
             val lines = snapshot.lines
+            val targetLine = lines.firstOrNull { it.subId == subId }
             val result =
                 withContext(Dispatchers.IO) {
                     synchronized(SwitchAudit.commandLock) {
                         switchAudit.begin(role, subId, "ui_manual", lines)
-                        ShizukuBridge.setDefault(role, subId).also {
-                            switchAudit.result(role, subId, "ui_manual", it)
-                        }
+                        ShizukuBridge.setDefault(role, subId) {
+                                if (
+                                    targetLine != null && !repository.verifyActiveTarget(targetLine)
+                                ) {
+                                    throw LocalizedAppException(R.string.error_target_sim_changed)
+                                }
+                            }
+                            .also { switchAudit.result(role, subId, "ui_manual", it) }
                     }
                 }
             if (result.isSuccess) {
@@ -1123,7 +1129,11 @@ private fun RoleCard(
                         onClick = { onSelect(role, line.subId) },
                         enabled = busyRole == null && roleSupported,
                         label = {
-                            Text(line.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                line.selectionLabel,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         },
                     )
                 }
@@ -1252,7 +1262,8 @@ private fun SimDetails(lines: List<SimLine>, dataSubId: Int, dataUsage: Map<Int,
                             else MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         Text(
-                            stringResource(R.string.sim_slot, line.slotIndex + 1),
+                            if (line.embedded && line.slotIndex >= 0) "e${line.slotIndex + 1}"
+                            else stringResource(R.string.sim_slot, line.slotIndex + 1),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             color =
                                 if (line.subId == dataSubId) MaterialTheme.colorScheme.onPrimary
@@ -1391,15 +1402,7 @@ private fun RadioDetailsPage(
                             FilterChip(
                                 selected = line.subId == selectedSubId,
                                 onClick = { selectedSubId = line.subId },
-                                label = {
-                                    Text(
-                                        stringResource(
-                                            R.string.sim_line,
-                                            line.slotIndex + 1,
-                                            line.title,
-                                        ),
-                                    )
-                                },
+                                label = { Text(line.selectionLabel) },
                             )
                         }
                     }
@@ -1430,7 +1433,8 @@ private fun RadioLineDetails(line: SimLine) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                     Text(
-                        stringResource(R.string.sim_slot, line.slotIndex + 1),
+                        if (line.embedded && line.slotIndex >= 0) "e${line.slotIndex + 1}"
+                        else stringResource(R.string.sim_slot, line.slotIndex + 1),
                         Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         fontWeight = FontWeight.Bold,
                     )
@@ -2097,7 +2101,7 @@ private fun DataPlanSettings(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(line.title, fontWeight = FontWeight.Bold)
+                            Text(line.selectionLabel, fontWeight = FontWeight.Bold)
                             Text(
                                 stringResource(R.string.plan_use_balance),
                                 style = MaterialTheme.typography.bodySmall,
@@ -2445,7 +2449,11 @@ private fun WifiRoleSetting(
                                 selected = selectedSubId == line.subId,
                                 onClick = { onSelected(line.subId) },
                                 label = {
-                                    Text(line.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        line.selectionLabel,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 },
                             )
                         }

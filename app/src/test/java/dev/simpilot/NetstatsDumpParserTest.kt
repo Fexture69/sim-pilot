@@ -140,4 +140,17 @@ class NetstatsDumpParserTest {
         assertEquals(null, NetstatsDumpParser.parseMobileUsageBytes("", 1, 0, 5000))
         assertEquals(0L, NetstatsDumpParser.parseMobileUsageBytes("Xt stats:", 1, 0, 5000))
     }
+
+    @Test
+    fun android17NetworkIdentityBracketTransportSetIsMatched() {
+        val dump =
+            """
+            Xt stats:
+              ident=[{subId=2, transports=[0]}] uid=-1 set=ALL tag=0x0
+                NetworkStatsHistory: bucketDuration=3600
+                  st=0 rb=250 rp=2 tb=50 tp=1
+            """
+                .trimIndent()
+        assertEquals(300L, NetstatsDumpParser.parseMobileUsageBytes(dump, 2, 0L, 3_600_000L))
+    }
 }

@@ -193,6 +193,18 @@ class SimRepository(
                 .getOrDefault(false)
 
     @SuppressLint("MissingPermission")
+    fun verifyActiveTarget(target: SimLine): Boolean {
+        val active = runCatching {
+            subscriptionManager.activeSubscriptionInfoList
+        }
+            .getOrNull()
+            .orEmpty()
+        return active.any { info ->
+            target.matchesActiveProfile(info.subscriptionId, info.simSlotIndex, info.isEmbedded)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
     @Synchronized
     fun refresh(): List<SimLine> {
         if (closed || paused) return emptyList()
@@ -252,6 +264,8 @@ class SimRepository(
                     slotIndex = info.simSlotIndex,
                     displayName = info.displayName?.toString().orEmpty(),
                     carrierName = info.carrierName?.toString().orEmpty(),
+                    embedded = info.isEmbedded,
+                    opportunistic = info.isOpportunistic,
                 ),
             )
         }
@@ -293,10 +307,11 @@ class SimRepository(
             serviceStateKnown = observation.serviceStateKnown,
             // LTEのアンカーしか見えない場合も端末が示す詳細な方式を表示する。
             networkType =
-                netMonsterRadio?.technology?.takeUnless {
-                    it == "4G" &&
-                        (observation.networkType == "5G+" || observation.networkType == "4G+")
-                } ?: observation.networkType.takeIf { it != "—" } ?: radio?.technology ?: "—",
+                SignalStrengthRadioFallback.displayTechnology(
+                    netMonsterRadio?.technology,
+                    observation.networkType,
+                    radio?.technology,
+                ),
             radio = radio,
         )
     }
@@ -378,8 +393,9 @@ class SimRepository(
         when (info.overrideNetworkType) {
             TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_NR_ADVANCED -> "5G+"
             TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_NR_NSA,
-            TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_NR_NSA_MMWAVE -> "5G"
-            TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_LTE_CA -> "4G+"
+            TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_NR_NSA_MMWAVE -> "5G NSA"
+            TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_LTE_CA,
+            TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_LTE_ADVANCED_PRO -> "4G+"
             else ->
                 when (info.networkType) {
                     TelephonyManager.NETWORK_TYPE_NR -> "5G"

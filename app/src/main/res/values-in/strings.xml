@@ -382,4 +382,9 @@
     <string name="log_radio_snapshot">Pembacaan radio disimpan untuk setiap SIM</string>
     <string name="log_usage_unavailable">Tidak dapat membaca penggunaan data per SIM</string>
     <string name="log_usage_updated">Penggunaan data per SIM diperbarui di latar belakang</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / Cadangan terverifikasi</string>
+    <string name="error_target_sim_changed">SIM yang dipilih berubah sebelum pengalihan</string>
+    <string name="error_temporary_data_route">Dijeda saat Android merutekan data seluler sementara melalui SIM lain</string>
+    <string name="monitor_temporary_data_route">Pengalihan otomatis dijeda · Rute data sementara aktif</string>
 </resources>

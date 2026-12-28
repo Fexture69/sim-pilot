@@ -382,4 +382,9 @@
     <string name="log_radio_snapshot">已儲存各張 SIM 卡的無線電讀數</string>
     <string name="log_usage_unavailable">無法讀取各張 SIM 卡的數據用量</string>
     <string name="log_usage_updated">已在背景更新各張 SIM 卡的數據用量</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / 已驗證備用方式</string>
+    <string name="error_target_sim_changed">切換前所選 SIM 卡狀態已變更</string>
+    <string name="error_temporary_data_route">Android 正在暫時透過另一張 SIM 卡路由行動數據，已暫停</string>
+    <string name="monitor_temporary_data_route">自動切換已暫停 · 暫時數據路由啟用中</string>
 </resources>

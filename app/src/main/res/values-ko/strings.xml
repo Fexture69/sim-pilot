@@ -381,4 +381,9 @@
     <string name="log_radio_snapshot">회선별 무선 정보를 저장했습니다</string>
     <string name="log_usage_unavailable">SIM별 데이터 사용량을 가져올 수 없습니다</string>
     <string name="log_usage_updated">백그라운드에서 SIM별 데이터 사용량을 업데이트했습니다</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / 검증된 대체 방식</string>
+    <string name="error_target_sim_changed">전환 전에 선택한 SIM이 변경되었습니다</string>
+    <string name="error_temporary_data_route">Android가 다른 SIM으로 데이터를 임시 라우팅하는 동안 일시 중지됨</string>
+    <string name="monitor_temporary_data_route">자동 전환 일시 중지 · 임시 데이터 경로 활성</string>
 </resources>

@@ -382,4 +382,9 @@
     <string name="log_radio_snapshot">Her SIM için radyo ölçümleri kaydedildi</string>
     <string name="log_usage_unavailable">SIM başına veri kullanımı okunamadı</string>
     <string name="log_usage_updated">SIM başına veri kullanımı arka planda güncellendi</string>
+    <string name="backend_s926b_ezk1_runtime">Galaxy S24+ (EZK1) / ISub</string>
+    <string name="backend_s926b_ezk1_fallback">Galaxy S24+ (EZK1) / Doğrulanmış yedek</string>
+    <string name="error_target_sim_changed">Seçilen SIM geçişten önce değişti</string>
+    <string name="error_temporary_data_route">Android mobil veriyi geçici olarak başka bir SIM üzerinden yönlendirirken duraklatıldı</string>
+    <string name="monitor_temporary_data_route">Otomatik geçiş duraklatıldı · Geçici veri rotası etkin</string>
 </resources>

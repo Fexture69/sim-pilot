@@ -109,6 +109,16 @@ internal object SignalStrengthRadioFallback {
         )
     }
 
+    // Display overrides on One UI 9 / Exynos 2400 can indicate 5G NSA or 5G+ while only the
+    // LTE anchor cell is visible. Keep the modem override for display while scoring uses raw cells.
+    fun displayTechnology(observed: String?, modem: String, fallback: String?): String =
+        when {
+            observed == null || observed == "—" -> modem.takeUnless { it == "—" } ?: fallback ?: "—"
+            observed.startsWith("4G") && modem.startsWith("5G") -> modem
+            observed == "4G" && modem == "4G+" -> modem
+            else -> observed
+        }
+
     fun merge(
         netMonster: RadioMetrics?,
         fallback: SignalStrengthSnapshot?,

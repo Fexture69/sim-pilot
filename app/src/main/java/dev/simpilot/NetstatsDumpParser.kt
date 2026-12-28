@@ -39,7 +39,9 @@ internal object NetstatsDumpParser {
             val current = section ?: continue
             if (line.startsWith("ident=")) {
                 matchingIdentity =
-                    (line.contains("type=0,") || line.contains("transports={0}")) &&
+                    (line.contains("type=0,") ||
+                        line.contains("transports={0}") ||
+                        line.contains("transports=[0]")) &&
                         subscription.containsMatchIn(line) &&
                         line.contains(" set=ALL ") &&
                         (!line.contains("uid=") || allUids.containsMatchIn(line))

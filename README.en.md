@@ -49,7 +49,7 @@ Turn the automatic-switching option OFF to stop it. Restore the default data/cal
 
 ## Development and license
 
-See the [developer guide (Japanese)](docs/development.md) for build instructions, architecture, and verification, and the [build environment](docs/build-environment.md) for tool versions. Report problems through [Issues](https://github.com/OneUI-Mods/sim-pilot/issues), including your device model, OS and target app versions, and steps to reproduce the issue.
+See the [developer guide (Japanese)](docs/development.md) for build instructions, architecture, and verification, [Galaxy S24+ EZK1 port notes](docs/galaxy-s24-plus-ezk1.md) for SM-S926B (`S926BXXSJEZK1`) details, and the [build environment](docs/build-environment.md) for tool versions. Report problems through [Issues](https://github.com/OneUI-Mods/sim-pilot/issues), including your device model, OS and target app versions, and steps to reproduce the issue.
 
 SIM Pilot is **All rights reserved**, as stated in [LICENSE](LICENSE). A public repository does not grant redistribution permission. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party components.
 

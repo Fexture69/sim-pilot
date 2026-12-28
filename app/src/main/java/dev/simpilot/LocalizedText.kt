@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.annotation.StringRes
 
 internal fun SwitchBackendInfo.formatLabel(context: Context): String =
-    context.getString(
-        if (id == "unsupported") R.string.backend_unsupported else R.string.backend_isub,
-        manufacturer,
-    )
+    when (id) {
+        "unsupported" -> context.getString(R.string.backend_unsupported, manufacturer)
+        "samsung_sm_s926b_ezk1_runtime" -> context.getString(R.string.backend_s926b_ezk1_runtime)
+        "samsung_sm_s926b_ezk1_fallback" -> context.getString(R.string.backend_s926b_ezk1_fallback)
+        else -> context.getString(R.string.backend_isub, manufacturer)
+    }
 
 internal fun FollowerResult.formatStatus(context: Context): String =
     if (failedRoles.isEmpty()) ""
