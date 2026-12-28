@@ -2,6 +2,23 @@
 
 **日本語** | [English](README.en.md) | [한국어](docs/README.ko.md) | [简体中文](docs/README.zh-CN.md) | [繁體中文](docs/README.zh-TW.md) | [Русский](docs/README.ru.md) | [Português (BR)](docs/README.pt-BR.md) | [Bahasa Indonesia](docs/README.id.md) | [Türkçe](docs/README.tr.md) | [Español](docs/README.es.md)
 
+## Galaxy S24+ (`SM-S926B` / `S926BXXSJEZK1`) Port Changes
+
+This fork ports upstream `OneUI-Mods/sim-pilot` `v1.11.12` (`cf181eb`) specifically for **Samsung Galaxy S24+ (`SM-S926B`, Exynos 2400 `s5e9945`, CSC `INS`)** running factory firmware **`S926BXXSJEZK1`** (Android 17 / API 37, One UI 9.0). See [docs/galaxy-s24-plus-ezk1.md](docs/galaxy-s24-plus-ezk1.md) for full firmware analysis and live verification details.
+
+- **Verified `ISub` switching backend & Binder hardening** (`SwitchBackendResolver.kt`, `ShellUserService.kt`, `LocalizedText.kt`):
+  - Added first-class `samsung / SM-S926B / SDK 37 / S926BXXSJEZK1` profile (`data=31`, `voice=34`, `sms=37`) with runtime `ISub$Stub` discovery priority (`samsung_sm_s926b_ezk1_runtime`) and SHA-256-verified `/system/framework/framework.jar` fallback (`samsung_sm_s926b_ezk1_fallback`); refuses fallback on conflicting live metadata.
+  - Rejects `subId == 0` and `Int.MAX_VALUE` (silently dropped by EZK1 `SubscriptionManagerService`) and validates void `Parcel(00000000 ...)` responses so Binder exceptions fail immediately.
+- **One UI 9 multi-SIM, eSIM & temporary data routing guards** (`Models.kt`, `AutoSwitchDecider.kt`, `MonitorService.kt`, `MainActivity.kt`):
+  - Observes Samsung slot-mirror keys (`multi_sim_data_call_slot`, `multi_sim_voice_call_slot`, `multi_sim_sms_slot`) alongside subscription ID keys.
+  - Tracks `isEmbedded` and `isOpportunistic`, labels physical SIM vs eSIM (`SIM N` / `eSIM N`), excludes opportunistic subscriptions from auto-failover, verifies active SIM/eSIM profile identity before switching, and pauses auto-failover while One UI `PhoneSwitcher` temporarily routes data through the non-default SIM.
+- **Exynos 2400 display overrides & Android 17 `dumpsys netstats`** (`SimRepository.kt`, `SignalStrengthRadioFallback.kt`, `NetstatsDumpParser.kt`):
+  - Maps `OVERRIDE_NETWORK_TYPE_LTE_ADVANCED_PRO` to `4G+`, preserves `5G NSA` / `5G+` modem display overrides over LTE anchor cells without distorting radio scoring, and matches Android 17's bracketed `transports=[0]` `NetworkIdentity` format.
+- **Localization, build overrides & verification** (`app/build.gradle.kts`, all 10 `values*/strings.xml`, `S926BEzk1CompatibilityTest.kt`, `NetstatsDumpParserTest.kt`):
+  - Synchronized new UI/error strings across all 10 locales, added optional Gradle `simPilotAppId` / version / local keystore overrides, passed 175/175 host unit tests + `spotlessCheck` + `lintRelease`, and verified live Shizuku backend detection (`samsung_sm_s926b_ezk1_runtime`, `data, voice, sms`) on a connected `SM-S926B` running `S926BXXSJEZK1`.
+
+---
+
 デュアルSIM端末で、データ・通話・メッセージの既定SIMを別々に管理するアプリです。電波と通信品質を比較してデータSIMを自動切り替えできます。
 
 ## 端末起動時の自動起動
